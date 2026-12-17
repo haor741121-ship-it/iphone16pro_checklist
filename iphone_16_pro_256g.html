@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IPHONE 16 PRO 256G 二手驗機清單</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Inter 與 Noto Sans TC 字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #F2F2F7;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 平滑折疊動畫 */
+        .chevron-icon {
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .rotated {
+            transform: rotate(180deg);
+        }
+        /* 自訂勾選框動畫 */
+        .check-circle {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* 進度條平滑過渡 */
+        .progress-fill {
+            transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- 頂部固定（Sticky）進度列與操作區 -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-2xl mx-auto px-4 py-3">
+            <!-- 標題與進度數字 -->
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">
+                        IPHONE 16 PRO 256G 驗機清單
+                    </h1>
+                    <p class="text-xs text-slate-500 mt-0.5">資料自動儲存於本機瀏覽器</p>
+                </div>
+                <div class="text-right shrink-0">
+                    <div class="text-sm font-bold text-blue-600">
+                        <span id="completed-count">0</span> / <span id="total-count">0</span>
+                        <span id="progress-percent" class="ml-1 text-xs font-semibold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 進度條 -->
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-3">
+                <div id="progress-bar" class="progress-fill h-full bg-blue-600 rounded-full" style="width: 0%;"></div>
+            </div>
+
+            <!-- 操作按鈕列 -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="btn-copy-report" type="button"
+                    class="flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm py-2.5 px-3 rounded-xl shadow-sm transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+                    </svg>
+                    <span>複製驗機報告</span>
+                </button>
+                <button id="btn-reset-all" type="button"
+                    class="flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-red-50 hover:text-red-600 active:scale-[0.98] text-slate-700 font-semibold text-sm py-2.5 px-3 rounded-xl border border-slate-200/80 transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span>全部重置</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="max-w-2xl mx-auto px-4 pt-4 pb-20 space-y-4">
+
+        <!-- 機況快速記錄區（可折疊） -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
+            <button id="toggle-info-btn" type="button"
+                class="w-full flex items-center justify-between px-4 py-3.5 text-left active:bg-slate-50 transition-colors">
+                <div class="flex items-center gap-2.5">
+                    <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-bold text-sm">
+                        📝
+                    </span>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-bold text-slate-900">機況快速記錄區</h2>
+                        <p class="text-xs text-slate-500">報價、電池、序號與瑕疵備註（自動帶入報告）</p>
+                    </div>
+                </div>
+                <svg id="info-chevron" class="chevron-icon w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+
+            <div id="info-panel" class="px-4 pb-4 pt-1 border-t border-slate-100 space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="input-price" class="block text-xs font-semibold text-slate-600 mb-1">賣家報價 (NT$)</label>
+                        <input id="input-price" type="number" inputmode="numeric" placeholder="例如：28500"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                    </div>
+                    <div>
+                        <label for="input-battery" class="block text-xs font-semibold text-slate-600 mb-1">電池健康度 (%)</label>
+                        <input id="input-battery" type="number" inputmode="numeric" min="0" max="100" placeholder="例如：92"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                    </div>
+                    <div>
+                        <label for="input-cycles" class="block text-xs font-semibold text-slate-600 mb-1">循環次數</label>
+                        <input id="input-cycles" type="number" inputmode="numeric" placeholder="例如：180"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                    </div>
+                    <div>
+                        <label for="input-serial" class="block text-xs font-semibold text-slate-600 mb-1">序號／IMEI 後五碼</label>
+                        <input id="input-serial" type="text" maxlength="20" placeholder="例如：A1B2C"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 uppercase placeholder:normal-case placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label for="input-notes" class="block text-xs font-semibold text-slate-600 mb-1">備註／瑕疵紀錄</label>
+                    <textarea id="input-notes" rows="2" placeholder="記錄邊框細紋、盒裝配件、賣家保固約定等..."
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all resize-none"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- 互動式驗機清單容器（由 JavaScript 動態渲染） -->
+        <div id="checklist-container" class="space-y-4"></div>
+
+    </main>
+
+    <!-- 提示訊息 Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+        <div id="toast-message" class="bg-slate-900/95 text-white text-sm font-medium px-5 py-3 rounded-full shadow-lg whitespace-nowrap">
+            已複製驗機報告！
+        </div>
+    </div>
+
+    <!-- 自訂重置確認視窗（取代原生 confirm） -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-100">
+            <h3 class="text-base font-bold text-slate-900 text-center">確定要全部重置嗎？</h3>
+            <p class="text-sm text-slate-500 text-center mt-2 leading-relaxed">
+                這將會清除所有已勾選的驗機項目與機況輸入紀錄，且無法復原。
+            </p>
+            <div class="grid grid-cols-2 gap-2.5 mt-5">
+                <button id="btn-cancel-reset" type="button"
+                    class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors">
+                    取消
+                </button>
+                <button id="btn-confirm-reset" type="button"
+                    class="py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition-colors">
+                    確認重置
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 驗機清單完整資料結構
+         * 包含八大分類與所有細項，以及第三分類的維修標籤判讀對照表
+         */
+        const CHECKLIST_DATA = [
+            {
+                id: 'cat-1',
+                title: '一、面交前自備工具',
+                items: [
+                    {
+                        id: '1-1',
+                        title: '攜帶自己的實體 SIM 卡與退卡針',
+                        desc: '測試收訊與通話'
+                    },
+                    {
+                        id: '1-2',
+                        title: '攜帶 USB-C 充電線與行動電源',
+                        desc: '測試充電孔穩定度'
+                    },
+                    {
+                        id: '1-3',
+                        title: '攜帶另一支可上網手機',
+                        desc: '當場查保固與贓機紀錄'
+                    }
+                ]
+            },
+            {
+                id: 'cat-2',
+                title: '二、帳號、序號與版本（最先驗，防鎖機／贓機）',
+                items: [
+                    {
+                        id: '2-1',
+                        title: '確認型號與容量',
+                        desc: '設定 > 一般 > 關於本機，核對容量為 256GB，台灣公司貨型號為 A3293（支援實體 SIM + eSIM）'
+                    },
+                    {
+                        id: '2-2',
+                        title: '解除啟用鎖定（iCloud）',
+                        desc: '賣家已登出 Apple 帳號並關閉「尋找」，重置進「哈囉」畫面絕無「iPhone 已為擁有者鎖定」'
+                    },
+                    {
+                        id: '2-3',
+                        title: '確認無電信鎖定',
+                        desc: '關於本機 > 電信業者鎖定顯示「沒有 SIM 卡限制」'
+                    },
+                    {
+                        id: '2-4',
+                        title: '查詢保固與贓機',
+                        desc: '以序號查 Apple 官網保固，並以 IMEI 查警政署失竊贓物系統'
+                    }
+                ]
+            },
+            {
+                id: 'cat-3',
+                title: '三、電池健康度與維修紀錄',
+                items: [
+                    {
+                        id: '3-1',
+                        title: '查看電池資訊',
+                        desc: '設定 > 電池 > 電池健康度，記錄最大容量、循環次數、製造與首次使用日期'
+                    },
+                    {
+                        id: '3-2',
+                        title: '評估電池損耗',
+                        desc: '優先挑選 85% 以上；低於 80% 須將換電池費用納入總價考量'
+                    },
+                    {
+                        id: '3-3',
+                        title: '檢查零件與維修記錄',
+                        desc: '確認關於本機內有無維修標籤（點擊下方展開判讀對照表）',
+                        hasRepairTable: true
+                    }
+                ]
+            },
+            {
+                id: 'cat-4',
+                title: '四、外觀結構與 IPHONE 16 PRO 專屬硬體',
+                items: [
+                    {
+                        id: '4-1',
+                        title: '拆殼檢查機身',
+                        desc: '5 級鈦金屬邊框、霧面背蓋與鏡頭環無摔傷凹痕、彎曲或裂縫'
+                    },
+                    {
+                        id: '4-2',
+                        title: '檢查底部螺絲與接縫',
+                        desc: 'USB-C 孔兩側五角螺絲無滑牙掉漆，螢幕邊緣平整無翹起'
+                    },
+                    {
+                        id: '4-3',
+                        title: '實測相機控制鈕（右側下方）',
+                        desc: '重按拍照、輕按兩下叫出選單、左右滑動變焦皆靈敏順暢'
+                    },
+                    {
+                        id: '4-4',
+                        title: '實測其他實體鍵',
+                        desc: '左側動作按鈕、音量鍵與右側電源鍵回饋清脆不卡鍵'
+                    },
+                    {
+                        id: '4-5',
+                        title: '測試 USB-C 充電孔與 MagSafe',
+                        desc: '插電穩定不鬆動，無線充電反應正常'
+                    }
+                ]
+            },
+            {
+                id: 'cat-5',
+                title: '五、螢幕顯示與 FACE ID',
+                items: [
+                    {
+                        id: '5-1',
+                        title: '純色畫面檢查',
+                        desc: '熄屏斜看刮痕；亮屏最高亮度切純白／純黑，確認無亮暗點、偏色、綠線或 OLED 烙印'
+                    },
+                    {
+                        id: '5-2',
+                        title: '確認原彩顯示（True Tone）',
+                        desc: '設定 > 螢幕顯示與亮度中開關存在且可正常切換'
+                    },
+                    {
+                        id: '5-3',
+                        title: '全螢幕觸控',
+                        desc: '長按 App 圖示沿螢幕四邊與角落拖曳，無斷觸或死角'
+                    },
+                    {
+                        id: '5-4',
+                        title: '親自設定 FACE ID',
+                        desc: '實際錄入臉部資料並反覆鎖定、解鎖測試辨識速度'
+                    }
+                ]
+            },
+            {
+                id: 'cat-6',
+                title: '六、相機與微距／望遠實測',
+                items: [
+                    {
+                        id: '6-1',
+                        title: '全焦段拍照測試',
+                        desc: '依序切換 0.5x（4800 萬超廣角）、1x（主鏡頭）、2x、5x（四重反射稜鏡望遠）拍遠近景，放大確認無固定黑點入塵、霧化或對焦異常'
+                    },
+                    {
+                        id: '6-2',
+                        title: '近拍微距測試',
+                        desc: '鏡頭靠近物體數公分，確認超廣角微距順利切換且清晰對焦'
+                    },
+                    {
+                        id: '6-3',
+                        title: '前鏡頭、錄影與閃光燈',
+                        desc: '測試自拍、4K 錄影防手震與收音，開啟手電筒確認閃光燈正常'
+                    }
+                ]
+            },
+            {
+                id: 'cat-7',
+                title: '七、通話、音訊、連線與感應器',
+                items: [
+                    {
+                        id: '7-1',
+                        title: '插卡實測通話',
+                        desc: '裝入 SIM 卡確認 4G/5G 訊號，撥號測聽筒無雜音、貼耳螢幕自動熄滅'
+                    },
+                    {
+                        id: '7-2',
+                        title: '喇叭與四麥克風',
+                        desc: '播放音樂測上下雙喇叭無破音，用語音備忘錄錄音回放確認收音清楚'
+                    },
+                    {
+                        id: '7-3',
+                        title: '無線連線',
+                        desc: '實測 Wi-Fi 連線、藍牙掃描或配對耳機'
+                    },
+                    {
+                        id: '7-4',
+                        title: '基礎感應器',
+                        desc: '開啟指南針、水平儀與地圖定位，確認陀螺儀與 GPS 正常'
+                    }
+                ]
+            },
+            {
+                id: 'cat-8',
+                title: '八、成交前最後確認',
+                items: [
+                    {
+                        id: '8-1',
+                        title: '留存書面紀錄',
+                        desc: '將成交價、配件清單、已知瑕疵與保固條款（店家保固或個人售後約定）留存文字紀錄'
+                    }
+                ]
+            }
+        ];
+
+        const STORAGE_KEY = 'iphone16pro_256g_checklist_v1';
+
+        // 應用程式狀態
+        let state = {
+            checked: {},
+            collapsed: {},
+            infoCollapsed: false,
+            repairTableOpen: false,
+            info: {
+                price: '',
+                battery: '',
+                cycles: '',
+                serial: '',
+                notes: ''
+            }
+        };
+
+        /**
+         * 從 localStorage 讀取狀態
+         */
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = {
+                        ...state,
+                        ...parsed,
+                        info: { ...state.info, ...(parsed.info || {}) }
+                    };
+                }
+            } catch (err) {
+                console.error('讀取本機儲存失敗:', err);
+            }
+        }
+
+        /**
+         * 將狀態儲存至 localStorage
+         */
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.error('儲存至本機失敗:', err);
+            }
+        }
+
+        /**
+         * 顯示底部提示 Toast
+         */
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 2400);
+        }
+
+        /**
+         * 更新頂部進度條與各分類完成數
+         */
+        function updateProgress() {
+            let total = 0;
+            let completed = 0;
+
+            CHECKLIST_DATA.forEach(cat => {
+                let catCompleted = 0;
+                cat.items.forEach(item => {
+                    total++;
+                    if (state.checked[item.id]) {
+                        completed++;
+                        catCompleted++;
+                    }
+                });
+
+                const badge = document.getElementById(`badge-${cat.id}`);
+                if (badge) {
+                    badge.textContent = `${catCompleted}/${cat.items.length}`;
+                    if (catCompleted === cat.items.length) {
+                        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0';
+                    } else {
+                        badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0';
+                    }
+                }
+            });
+
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('completed-count').textContent = completed;
+            document.getElementById('total-count').textContent = total;
+            document.getElementById('progress-percent').textContent = `${percent}%`;
+            const bar = document.getElementById('progress-bar');
+            bar.style.width = `${percent}%`;
+            bar.classList.toggle('bg-emerald-500', percent === 100);
+            bar.classList.toggle('bg-blue-600', percent < 100);
+        }
+
+        /**
+         * 切換單一驗機項目勾選狀態
+         */
+        function toggleItem(itemId) {
+            state.checked[itemId] = !state.checked[itemId];
+            saveState();
+            renderChecklist();
+            updateProgress();
+        }
+
+        /**
+         * 切換分類折疊／展開狀態
+         */
+        function toggleCategory(catId) {
+            state.collapsed[catId] = !state.collapsed[catId];
+            saveState();
+            renderChecklist();
+            updateProgress();
+        }
+
+        /**
+         * 切換維修標籤判讀對照表顯示狀態
+         */
+        function toggleRepairTable(event) {
+            event.stopPropagation();
+            state.repairTableOpen = !state.repairTableOpen;
+            saveState();
+            renderChecklist();
+            updateProgress();
+        }
+
+        /**
+         * 渲染整個驗機清單
+         */
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            container.innerHTML = '';
+
+            CHECKLIST_DATA.forEach(cat => {
+                const isCollapsed = !!state.collapsed[cat.id];
+                const section = document.createElement('section');
+                section.className = 'bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden';
+
+                // 分類標題按鈕
+                const headerBtn = document.createElement('button');
+                headerBtn.type = 'button';
+                headerBtn.className = 'w-full flex items-center justify-between gap-2 px-4 py-3.5 text-left active:bg-slate-50 transition-colors';
+                headerBtn.onclick = () => toggleCategory(cat.id);
+                headerBtn.innerHTML = `
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${cat.title}</h2>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="badge-${cat.id}" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">0/${cat.items.length}</span>
+                        <svg class="chevron-icon w-5 h-5 text-slate-400 ${isCollapsed ? '' : 'rotated'}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
+                `;
+                section.appendChild(headerBtn);
+
+                // 分類項目列表
+                if (!isCollapsed) {
+                    const listDiv = document.createElement('div');
+                    listDiv.className = 'divide-y divide-slate-100 border-t border-slate-100';
+
+                    cat.items.forEach(item => {
+                        const isChecked = !!state.checked[item.id];
+                        const card = document.createElement('div');
+                        card.className = `p-4 cursor-pointer select-none transition-colors active:bg-slate-100 ${isChecked ? 'bg-slate-50/80' : 'bg-white hover:bg-slate-50/40'}`;
+                        card.onclick = () => toggleItem(item.id);
+
+                        let repairTableHtml = '';
+                        if (item.hasRepairTable) {
+                            repairTableHtml = `
+                                <div class="mt-2.5">
+                                    <button type="button" onclick="toggleRepairTable(event)"
+                                        class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors">
+                                        <span>${state.repairTableOpen ? '收合' : '展開'}維修標籤判讀對照表</span>
+                                        <svg class="w-3.5 h-3.5 chevron-icon ${state.repairTableOpen ? 'rotated' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </button>
+                                    ${state.repairTableOpen ? `
+                                        <div onclick="event.stopPropagation()" class="mt-2.5 rounded-xl border border-slate-200 overflow-hidden text-xs bg-white">
+                                            <table class="w-full text-left border-collapse">
+                                                <thead class="bg-slate-100 text-slate-700 font-bold">
+                                                    <tr>
+                                                        <th class="py-2 px-2.5 border-b border-slate-200 w-1/3">顯示標籤</th>
+                                                        <th class="py-2 px-2.5 border-b border-slate-200">建議處理</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="divide-y divide-slate-100 text-slate-600">
+                                                    <tr>
+                                                        <td class="py-2 px-2.5 font-semibold text-emerald-700">Apple 原廠零件</td>
+                                                        <td class="py-2 px-2.5">核對維修單據並實測功能</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="py-2 px-2.5 font-semibold text-amber-700">已使用／二手</td>
+                                                        <td class="py-2 px-2.5">確認來源與價格是否合理</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="py-2 px-2.5 font-semibold text-red-600">未知</td>
+                                                        <td class="py-2 px-2.5">風險高，建議直接跳過</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="py-2 px-2.5 font-semibold text-red-600">尚未驗證</td>
+                                                        <td class="py-2 px-2.5">可能影響 Apple Pay，不建議買</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }
+
+                        card.innerHTML = `
+                            <div class="flex items-start gap-3.5">
+                                <!-- 大面積觸控友善勾選圈 -->
+                                <div class="check-circle mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${isChecked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 bg-white'}">
+                                    ${isChecked ? `
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                        </svg>
+                                    ` : ''}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-sm sm:text-base font-semibold leading-snug transition-colors ${isChecked ? 'line-through text-slate-400' : 'text-slate-900'}">
+                                        ${item.title}
+                                    </div>
+                                    <p class="text-xs sm:text-sm mt-1 leading-relaxed transition-colors ${isChecked ? 'line-through text-slate-400' : 'text-slate-500'}">
+                                        ${item.desc}
+                                    </p>
+                                    ${repairTableHtml}
+                                </div>
+                            </div>
+                        `;
+                        listDiv.appendChild(card);
+                    });
+
+                    section.appendChild(listDiv);
+                }
+
+                container.appendChild(section);
+            });
+        }
+
+        /**
+         * 同步機況記錄區輸入框與折疊狀態
+         */
+        function syncInfoInputs() {
+            document.getElementById('input-price').value = state.info.price || '';
+            document.getElementById('input-battery').value = state.info.battery || '';
+            document.getElementById('input-cycles').value = state.info.cycles || '';
+            document.getElementById('input-serial').value = state.info.serial || '';
+            document.getElementById('input-notes').value = state.info.notes || '';
+
+            const panel = document.getElementById('info-panel');
+            const chevron = document.getElementById('info-chevron');
+            if (state.infoCollapsed) {
+                panel.classList.add('hidden');
+                chevron.classList.remove('rotated');
+            } else {
+                panel.classList.remove('hidden');
+                chevron.classList.add('rotated');
+            }
+        }
+
+        /**
+         * 產生並複製純文字驗機報告
+         */
+        function copyReport() {
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            let total = 0;
+            let completed = 0;
+            const doneList = [];
+            const todoList = [];
+
+            CHECKLIST_DATA.forEach(cat => {
+                cat.items.forEach(item => {
+                    total++;
+                    if (state.checked[item.id]) {
+                        completed++;
+                        doneList.push(`✅ ${item.title}`);
+                    } else {
+                        todoList.push(`⬜ ${item.title}`);
+                    }
+                });
+            });
+
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            const lines = [
+                '📱 IPHONE 16 PRO 256G 二手驗機報告',
+                `📅 驗機時間：${dateStr}`,
+                `📊 驗機進度：${completed}/${total} (${percent}%)`,
+                '────────────────────',
+                '【機況紀錄】',
+                `• 賣家報價：${state.info.price ? 'NT$ ' + Number(state.info.price).toLocaleString() : '未填寫'}`,
+                `• 電池健康度：${state.info.battery ? state.info.battery + '%' : '未填寫'}`,
+                `• 循環次數：${state.info.cycles ? state.info.cycles + ' 次' : '未填寫'}`,
+                `• 序號／IMEI 後五碼：${state.info.serial ? state.info.serial.toUpperCase() : '未填寫'}`,
+                `• 備註／瑕疵：${state.info.notes ? state.info.notes : '無'}`,
+                '────────────────────',
+                `【已完成項目 (${doneList.length})】`,
+                doneList.length ? doneList.join('\n') : '（尚無已完成項目）',
+                '────────────────────',
+                `【未完成項目 (${todoList.length})】`,
+                todoList.length ? todoList.join('\n') : '🎉 全數驗機項目皆已完成！'
+            ];
+
+            const reportText = lines.join('\n');
+
+            // 使用 document.execCommand('copy') 以確保在 iFrame 與行動瀏覽器皆可正常複製
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = reportText;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                textarea.setSelectionRange(0, 99999);
+                const success = document.execCommand('copy');
+                document.body.removeChild(textarea);
+
+                if (success) {
+                    showToast('已複製驗機報告！可直接貼到備忘錄或 LINE');
+                } else {
+                    showToast('複製失敗，請手動選取內容');
+                }
+            } catch (err) {
+                console.error('複製失敗:', err);
+                showToast('複製失敗，請稍後再試');
+            }
+        }
+
+        /**
+         * 初始化事件監聽與畫面
+         */
+        function init() {
+            loadState();
+            syncInfoInputs();
+            renderChecklist();
+            updateProgress();
+
+            // 機況記錄區折疊切換
+            document.getElementById('toggle-info-btn').addEventListener('click', () => {
+                state.infoCollapsed = !state.infoCollapsed;
+                saveState();
+                syncInfoInputs();
+            });
+
+            // 綁定機況輸入欄位自動儲存
+            const inputMap = [
+                { id: 'input-price', key: 'price' },
+                { id: 'input-battery', key: 'battery' },
+                { id: 'input-cycles', key: 'cycles' },
+                { id: 'input-serial', key: 'serial' },
+                { id: 'input-notes', key: 'notes' }
+            ];
+            inputMap.forEach(({ id, key }) => {
+                document.getElementById(id).addEventListener('input', (e) => {
+                    state.info[key] = e.target.value;
+                    saveState();
+                });
+            });
+
+            // 複製報告按鈕
+            document.getElementById('btn-copy-report').addEventListener('click', copyReport);
+
+            // 重置確認視窗邏輯
+            const modal = document.getElementById('reset-modal');
+            document.getElementById('btn-reset-all').addEventListener('click', () => {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            });
+
+            document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            });
+
+            document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+                state = {
+                    checked: {},
+                    collapsed: {},
+                    infoCollapsed: false,
+                    repairTableOpen: false,
+                    info: { price: '', battery: '', cycles: '', serial: '', notes: '' }
+                };
+                saveState();
+                syncInfoInputs();
+                renderChecklist();
+                updateProgress();
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                showToast('已重置所有驗機紀錄');
+            });
+        }
+
+        // 頁面載入完成後啟動
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
